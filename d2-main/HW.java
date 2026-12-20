@@ -1,10 +1,9 @@
-class HW
-{
-	// Your program begins with a call to main().
-	// Prints "Hello, World" to the terminal window.
-	public static void main(String args[])
-	{
-		System.out.println("Hello, World - for jenkins- for example-333");
-		
-	}
+public class HW {
+    public static String message() {
+        return "Hello, World - for jenkins- for example-333";
+    }
+
+    public static void main(String[] args) {
+        System.out.println(message());
+    }
 }
