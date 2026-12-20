@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    triggers {
+        pollSCM('* * * * *')
+    }
+
     environment {
         IMAGE_NAME     = "hw-java-app"
         CONTAINER_NAME = "hw-java-container"
@@ -23,14 +27,20 @@ pipeline {
             }
         }
 
-        stage('Automation Tests') {
+        stage('Unit Tests') {
             steps {
                 dir('d2-main') {
                     sh '''
-                        OUTPUT=$(java -cp build HW)
-                        echo "Program output: $OUTPUT"
-                        echo "$OUTPUT" | grep -q "Hello, World - for jenkins- for example-333"
+                        [ -f junit.jar ] || curl -sL -o junit.jar \
+                          https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.10.2/junit-platform-console-standalone-1.10.2.jar
+                        javac -cp junit.jar -d build HW.java HWTest.java
+                        java -jar junit.jar execute --class-path build --scan-class-path --reports-dir test-reports
                     '''
+                }
+            }
+            post {
+                always {
+                    junit 'd2-main/test-reports/*.xml'
                 }
             }
         }
